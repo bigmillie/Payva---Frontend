@@ -54,7 +54,7 @@ const AboutUs = () => {
               <p className="text-[#4D4D4D] text-lg">
                 Behind every transfer is someone showing up for family. Payva
                 makes that easier. We help Nigerians at home and abroad move
-                money across Canada, the UK (coming soon) and Nigeria with
+                money across Canada, the UK and Nigeria with
                 confidence—easier, more affordable, and with no worrying about
                 delays or unclear rates.
               </p>

@@ -10,7 +10,7 @@ const features = [
     id: 1,
     title: "Enjoy Instant Transfers",
     description:
-      "Send money instantly across Nigeria, Canada, and the UK (coming soon). No delays, no complications—just reliable transfers whenever you need them.",
+      "Send money instantly across Nigeria, Canada, and the UK. No delays, no complications—just reliable transfers whenever you need them.",
     image: "/assets/illustrations/app/send-confirm-v3.webp",
     highlight: false,
   },
