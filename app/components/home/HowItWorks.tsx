@@ -15,7 +15,7 @@ const steps = [
   {
     icon: UserPlus,
     title: "Add your recipient",
-    body: "Any Nigerian bank account, or an Interac email for someone in Canada. Save them to send again in a tap.",
+    body: "Any Nigerian bank account, a UK bank account, or an Interac email for someone in Canada. Save them to send again in a tap.",
   },
   {
     icon: Send,

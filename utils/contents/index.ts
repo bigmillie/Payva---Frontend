@@ -9,7 +9,7 @@ export const ourHomeFAQs: FAQCategory[] = [
         answer: {
           type: "text",
           content:
-            "Payva is a licensed Canadian Money Services Business (MSB) that makes international payments simple, fast, and affordable. We support payments with secure wallets, instant payouts, transparent exchange rates, and zero transfer fees—across Canada, Nigeria, and the United Kingdom (coming soon).",
+            "Payva is a licensed Canadian Money Services Business (MSB) that makes international payments simple, fast, and affordable. We support payments with secure wallets, instant payouts, transparent exchange rates, and zero transfer fees—across Canada, Nigeria, and the United Kingdom.",
         },
       },
       {
@@ -42,7 +42,7 @@ export const ourHomeFAQs: FAQCategory[] = [
           content: [
             "Canada 🇨🇦",
             "Nigeria 🇳🇬",
-            "United Kingdom 🇬🇧 (coming soon)",
+            "United Kingdom 🇬🇧",
           ],
         },
       },
@@ -129,7 +129,7 @@ export const ourCompanyFAQs: FAQCategory[] = [
         answer: {
           type: "text",
           content:
-            "Yes. Payva Payment Limited is registered with FINTRAC as a Money Services Business (MSB). MSB Registration Number: C100000757.",
+            "Yes. Payva Payment Limited is registered with FINTRAC as a Money Services Business (MSB), registration number C100000757, and with the Bank of Canada as a Payment Service Provider (PSP).",
         },
       },
       {
@@ -137,7 +137,7 @@ export const ourCompanyFAQs: FAQCategory[] = [
         answer: {
           type: "list",
           content: [
-            "International money transfers (CAD / NGN / GBP – coming soon)",
+            "International money transfers (CAD / NGN / GBP)",
             "Wallet funding",
             "Nigerian bill payments (Airtime, Data, Electricity, Cable TV)",
             "Real-time currency exchange",
@@ -176,7 +176,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         answer: {
           type: "text",
           content:
-            "Payva is a licensed Canadian Money Services Business (MSB) that makes international payments simple, fast, and affordable. We offer secure wallets, instant payouts, transparent exchange rates, and zero transfer fees across Canada, Nigeria, and the UK (coming soon).",
+            "Payva is a licensed Canadian Money Services Business (MSB) that makes international payments simple, fast, and affordable. We offer secure wallets, instant payouts, transparent exchange rates, and zero transfer fees across Canada, Nigeria, and the UK.",
         },
       },
       {
@@ -194,7 +194,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         answer: {
           type: "list",
           content: [
-            "International money transfers (CAD ↔ NGN, GBP ↔ NGN coming soon)",
+            "International money transfers (CAD ↔ NGN, GBP ↔ NGN)",
             "Wallet funding",
             "Nigerian bill payments (Airtime, Data, Electricity, Cable TV)",
             "Real-time currency exchange",
@@ -208,7 +208,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         answer: {
           type: "text",
           content:
-            "Anyone aged 18 and above with a valid ID and a bank account in Canada or Nigeria can use Payva.",
+            "Anyone aged 18 and above with a valid ID and a bank account in Canada, the United Kingdom or Nigeria can use Payva.",
         },
       },
     ],
@@ -223,7 +223,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         question: "Which countries does Payva support?",
         answer: {
           type: "list",
-          content: ["Canada", "Nigeria", "United Kingdom (coming soon)"],
+          content: ["Canada", "Nigeria", "United Kingdom"],
         },
       },
       {
@@ -231,7 +231,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         question: "Which currencies does Payva support?",
         answer: {
           type: "list",
-          content: ["CAD", "NGN", "GBP (coming soon)"],
+          content: ["CAD", "NGN", "GBP"],
         },
       },
     ],
@@ -341,17 +341,17 @@ export const ourMainFAQs: FAQCategoryMain[] = [
             "Send a bank transfer to your unique NGN Payva account powered by Paga.",
         },
       },
-      // {
-      //   category: "Funding Your Wallets",
-      //   question: "How do I fund my GBP wallet?",
-      //   answer: {
-      //     type: "list",
-      //     content: [
-      //       "Each user receives a personal IBAN",
-      //       "Send GBP via bank transfer directly to this IBAN",
-      //     ],
-      //   },
-      // },
+      {
+        category: "Funding Your Wallets",
+        question: "How do I fund my GBP wallet?",
+        answer: {
+          type: "list",
+          content: [
+            "Open your GBP wallet in the Payva app and tap Fund wallet to see your account details (sort code, account number and IBAN)",
+            "Send GBP from your UK bank account to those details by bank transfer",
+          ],
+        },
+      },
     ],
   },
 
@@ -365,7 +365,7 @@ export const ourMainFAQs: FAQCategoryMain[] = [
         answer: {
           type: "text",
           content:
-            "Payva supports CAD ↔ NGN transfers. GBP ↔ NGN transfers are coming soon.",
+            "Payva supports CAD ↔ NGN and GBP ↔ NGN transfers.",
         },
       },
       {
@@ -691,7 +691,7 @@ export const ourFeatures = [
     // Rendered as the animated TransferCorridorCard instead of the image
     visual: "transfer-corridors",
     description:
-      "Sending money across borders shouldn’t take days or hours. With Payva, your funds move instantly between Nigeria, Canada, and the UK(coming soon) — with zero fees, no delays, no friction.",
+      "Sending money across borders shouldn’t take days or hours. With Payva, your funds move instantly between Nigeria, Canada, and the UK — with zero fees, no delays, no friction.",
     points: [
       "Instant auto-conversion from CAD or GBP to Naira.",
       "Transparent rates, so you always know exactly what they’ll receive.",
