@@ -14,9 +14,9 @@ const currencies: Record<Code, { symbol: string; flag: string }> = {
 };
 
 // NGN per 1 unit of the foreign currency. `buy` applies when sending the
-// foreign currency to NGN, `sell` when sending NGN out. CAD is replaced by
-// the live rate from /api/rates; GBP and USD are example rates for this
-// illustration — update them as needed.
+// foreign currency to NGN, `sell` when sending NGN out. CAD and GBP are
+// replaced by live rates from /api/rates; USD is an example rate for this
+// illustration — update it as needed.
 const exampleRates: Record<
   Exclude<Code, "NGN">,
   { buy: number; sell: number }
@@ -57,21 +57,29 @@ export default function TransferCorridorCard() {
   const [paused, setPaused] = useState(false);
   const [rates, setRates] = useState(exampleRates);
 
-  // Use the live CAD/NGN rate when the rates API has it.
+  // Use live rates (CAD/NGN and GBP/NGN) when the rates API has them.
   useEffect(() => {
     fetch("/api/rates", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((payload) => {
-        const cad = payload?.data?.find(
-          (r: { source: string; destination: string }) =>
-            r.source === "CAD" && r.destination === "NGN",
-        );
-        if (cad?.buyingRate && cad?.sellingRate) {
-          setRates((prev) => ({
-            ...prev,
-            CAD: { buy: cad.buyingRate, sell: cad.sellingRate },
-          }));
-        }
+        const records: {
+          source: string;
+          destination: string;
+          buyingRate: number;
+          sellingRate: number;
+        }[] = payload?.data ?? [];
+        setRates((prev) => {
+          const next = { ...prev };
+          for (const code of ["CAD", "GBP"] as const) {
+            const r = records.find(
+              (x) => x.source === code && x.destination === "NGN",
+            );
+            if (r?.buyingRate && r?.sellingRate) {
+              next[code] = { buy: r.buyingRate, sell: r.sellingRate };
+            }
+          }
+          return next;
+        });
       })
       .catch(() => {});
   }, []);

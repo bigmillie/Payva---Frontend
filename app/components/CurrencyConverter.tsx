@@ -20,16 +20,17 @@ interface RatesApiResponse {
   data: RateRecord[];
 }
 
-const ACTIVE_PAIR = ["CAD", "NGN"] as const;
-const DEFAULT_SEND_AMOUNTS: Record<string, string> = {
-  CAD: "1.00",
-};
+// Every live corridor is between NGN and one foreign currency (CAD or GBP),
+// so one side of the calculator is always NGN.
+const HOME_CURRENCY = "NGN";
+const DEFAULT_FOREIGN = "CAD";
+const DEFAULT_SEND_AMOUNT = "1.00";
 
 const CurrencyConverter: React.FC = () => {
   const { currency, setCurrency, currencies } = useCurrency();
-  const [sendAmount, setSendAmount] = useState<string>(DEFAULT_SEND_AMOUNTS.CAD);
+  const [sendAmount, setSendAmount] = useState<string>(DEFAULT_SEND_AMOUNT);
   const [receiveCurrency, setReceiveCurrency] = useState<string>("CAD");
-  const [rateRecord, setRateRecord] = useState<RateRecord | null>(null);
+  const [rateRecords, setRateRecords] = useState<RateRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [showSendDropdown, setShowSendDropdown] = useState<boolean>(false);
   const [showReceiveDropdown, setShowReceiveDropdown] =
@@ -38,45 +39,32 @@ const CurrencyConverter: React.FC = () => {
   const sendCurrency = currency.code;
   const getApp = useGetApp();
 
-  const getCalculatedRate = (
-    fromCurrency: string,
-    toCurrency: string,
-    record: RateRecord | null,
-  ) => {
-    if (!record) return 0;
+  // Rate record for a foreign currency against NGN, e.g. GBP -> NGN.
+  const recordFor = (foreign: string) =>
+    rateRecords.find(
+      (r) => r.source === foreign && r.destination === HOME_CURRENCY,
+    ) || null;
+
+  const getCalculatedRate = (fromCurrency: string, toCurrency: string) => {
     if (fromCurrency === toCurrency) return 1;
-
-    if (fromCurrency === record.source && toCurrency === record.destination) {
-      return record.buyingRate;
+    if (toCurrency === HOME_CURRENCY) {
+      return recordFor(fromCurrency)?.buyingRate ?? 0;
     }
-
-    if (
-      fromCurrency === record.destination &&
-      toCurrency === record.source &&
-      record.sellingRate > 0
-    ) {
-      return 1 / record.sellingRate;
+    if (fromCurrency === HOME_CURRENCY) {
+      const selling = recordFor(toCurrency)?.sellingRate ?? 0;
+      return selling > 0 ? 1 / selling : 0;
     }
-
     return 0;
   };
 
-  const getDefaultAmount = (fromCurrency: string, record: RateRecord | null) => {
-    if (fromCurrency === "CAD") {
-      return DEFAULT_SEND_AMOUNTS.CAD;
+  // NGN senders start with enough naira to buy one unit of the foreign
+  // currency; everyone else starts at 1.00.
+  const getDefaultAmount = (fromCurrency: string, toCurrency: string) => {
+    if (fromCurrency === HOME_CURRENCY) {
+      const selling = recordFor(toCurrency)?.sellingRate ?? 0;
+      if (selling > 0) return selling.toFixed(2);
     }
-
-    if (
-      fromCurrency === "NGN" &&
-      record &&
-      record.destination === "NGN" &&
-      record.source === "CAD" &&
-      record.sellingRate > 0
-    ) {
-      return record.sellingRate.toFixed(2);
-    }
-
-    return "1.00";
+    return DEFAULT_SEND_AMOUNT;
   };
 
   useEffect(() => {
@@ -92,12 +80,7 @@ const CurrencyConverter: React.FC = () => {
         }
 
         const payload = (await response.json()) as RatesApiResponse;
-        const cadToNgnRate =
-          payload.data.find(
-            (record) => record.source === "CAD" && record.destination === "NGN",
-          ) || null;
-
-        setRateRecord(cadToNgnRate);
+        setRateRecords(payload.data ?? []);
       } catch (error) {
         console.error("Error fetching exchange rates:", error);
       } finally {
@@ -112,26 +95,26 @@ const CurrencyConverter: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Keep the pair valid: exactly one side is NGN.
   useEffect(() => {
-    if (sendCurrency === receiveCurrency) {
-      const nextCurrency = ACTIVE_PAIR.find((code) => code !== sendCurrency);
-      if (nextCurrency) {
-        setReceiveCurrency(nextCurrency);
-      }
+    if (sendCurrency === HOME_CURRENCY && receiveCurrency === HOME_CURRENCY) {
+      setReceiveCurrency(DEFAULT_FOREIGN);
+    } else if (
+      sendCurrency !== HOME_CURRENCY &&
+      receiveCurrency !== HOME_CURRENCY
+    ) {
+      setReceiveCurrency(HOME_CURRENCY);
     }
   }, [receiveCurrency, sendCurrency]);
 
+  const ratesLoaded = rateRecords.length > 0;
   useEffect(() => {
-    if (!rateRecord) return;
+    if (!ratesLoaded) return;
+    setSendAmount(getDefaultAmount(sendCurrency, receiveCurrency));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendCurrency, receiveCurrency, ratesLoaded]);
 
-    setSendAmount(getDefaultAmount(sendCurrency, rateRecord));
-  }, [sendCurrency, rateRecord]);
-
-  const currentRate = getCalculatedRate(
-    sendCurrency,
-    receiveCurrency,
-    rateRecord,
-  );
+  const currentRate = getCalculatedRate(sendCurrency, receiveCurrency);
   const receiveAmount = currentRate
     ? ((parseFloat(sendAmount) || 0) * currentRate).toFixed(2)
     : "0.00";
@@ -156,10 +139,13 @@ const CurrencyConverter: React.FC = () => {
 
   const sendInfo = getCurrencyInfo(sendCurrency);
   const receiveInfo = getCurrencyInfo(receiveCurrency);
-  const exchangeRateDisplay =
-    sendCurrency === "NGN" && rateRecord && rateRecord.sellingRate > 0
-      ? `${rateRecord.sellingRate.toFixed(2)} NGN = 1 CAD`
-      : `1 ${sendCurrency} = ${currentRate.toFixed(2)} ${receiveCurrency}`;
+  const ngnSellingRate =
+    sendCurrency === HOME_CURRENCY
+      ? recordFor(receiveCurrency)?.sellingRate
+      : 0;
+  const exchangeRateDisplay = ngnSellingRate
+    ? `${ngnSellingRate.toFixed(2)} NGN = 1 ${receiveCurrency}`
+    : `1 ${sendCurrency} = ${currentRate.toFixed(2)} ${receiveCurrency}`;
 
   // Turn the calculation into an action: "Send ₦1,002.00 now"
   const receiveValue = parseFloat(receiveAmount) || 0;
@@ -168,16 +154,15 @@ const CurrencyConverter: React.FC = () => {
     { minimumFractionDigits: 2, maximumFractionDigits: 2 },
   )}`;
   const ctaLabel =
-    !loading && receiveValue > 0 ? `Send ${receiveFormatted} now` : "Start sending";
+    !loading && receiveValue > 0
+      ? `Send ${receiveFormatted} now`
+      : "Start sending";
 
   const handleSendNow = () =>
     getApp({
       location: "calculator",
       destination: "transfer",
-      detail:
-        receiveValue > 0
-          ? `They receive ${receiveFormatted}`
-          : undefined,
+      detail: receiveValue > 0 ? `They receive ${receiveFormatted}` : undefined,
       payload: {
         send_currency: sendCurrency,
         send_amount: parseFloat(sendAmount) || 0,

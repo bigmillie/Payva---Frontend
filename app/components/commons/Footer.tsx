@@ -120,9 +120,12 @@ const Footer = () => {
           "
         >
           <p className="text-white text-sm text-center md:text-left w-full">
-            Payva Payment Limited is registered and regulated by the Financial
+            Payva Payment Limited is registered with the Financial
             Transactions and Reports Analysis Centre of Canada (FINTRAC) as a
-            Money Service Business (C100000757)
+            Money Services Business (MSB), registration number C100000757, to
+            provide foreign exchange and money transfer services, and is
+            registered with the Bank of Canada as a Payment Service Provider
+            (PSP).
           </p>
         </div>
       </div>
