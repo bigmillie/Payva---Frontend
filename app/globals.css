@@ -4,6 +4,12 @@
   --background: #ffffff;
 }
 
+/* Wide screens: 3xl 1700 px, 4xl 1880 px. */
+@theme {
+  --breakpoint-3xl: 106.25rem;
+  --breakpoint-4xl: 117.5rem;
+}
+
 @theme inline {
   --font-famil: var(--font-familjen-grotesk);
 }
@@ -154,5 +160,51 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .corridor-slide-in {
     animation: none;
+  }
+}
+
+/* Home hero corridor map: pulsing rings around Canada, the UK and Nigeria. */
+@keyframes hero-halo {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.hero-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-halo {
+    animation: hero-halo 3s ease-out infinite;
+  }
+}
+
+/* Home hero map (1440 x 800 canvas). Phones and tablets: a band under the
+   header, nudged so all three corridors stay in view. From 1280 px: the
+   world map tiles across the whole hero (it wraps seamlessly east-west) and
+   HomeHero sets --map-s/--map-x/--map-y so the corridors sit in the gap
+   between the text and the calculator. */
+.hero-map-frame {
+  transform: translateX(-55%);
+}
+@media (min-width: 1280px) {
+  .hero-map-frame {
+    left: var(--map-x, calc(50% - 792px));
+    top: var(--map-y, 56px);
+    width: 1440px;
+    transform-origin: 0 0;
+    transform: scale(var(--map-s, 1));
+  }
+  .hero-map-tile {
+    background-image: url("/assets/hero/world-map-dots.svg");
+    background-repeat: repeat-x;
+    background-size: calc(1440px * var(--map-s, 1))
+      calc(800px * var(--map-s, 1));
+    background-position: var(--map-x, calc(50% - 792px)) var(--map-y, 56px);
   }
 }
