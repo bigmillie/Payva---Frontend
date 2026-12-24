@@ -156,3 +156,45 @@ body {
     animation: none;
   }
 }
+
+/* Home hero corridor map: pulsing rings around Canada, the UK and Nigeria. */
+@keyframes hero-halo {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.hero-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-halo {
+    animation: hero-halo 3s ease-out infinite;
+  }
+}
+
+/* Home hero map frame (1440 x 800 canvas). Phones and tablets: a band under
+   the header, nudged so all three corridors stay in view. From 1280 px: the
+   whole hero background, scaled down a touch until 1440 px so the UK and
+   Nigeria pills clear the calculator. */
+.hero-map-frame {
+  transform: translateX(-55%);
+}
+@media (min-width: 1280px) {
+  .hero-map-frame {
+    top: 0;
+    width: 1440px;
+    transform-origin: top center;
+    transform: translateX(calc(-50% - 42px)) scale(0.89);
+  }
+}
+@media (min-width: 1440px) {
+  .hero-map-frame {
+    transform: translateX(-50%);
+  }
+}
