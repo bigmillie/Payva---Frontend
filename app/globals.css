@@ -4,9 +4,10 @@
   --background: #ffffff;
 }
 
-/* 3xl: very wide screens (1880 px). */
+/* Wide screens: 3xl 1700 px, 4xl 1880 px. */
 @theme {
-  --breakpoint-3xl: 117.5rem;
+  --breakpoint-3xl: 106.25rem;
+  --breakpoint-4xl: 117.5rem;
 }
 
 @theme inline {

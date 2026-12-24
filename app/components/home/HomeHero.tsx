@@ -75,7 +75,7 @@ const HomeHero = () => {
       </div>
 
       <motion.div
-        className="relative flex w-full flex-col gap-10 px-6 pb-16 pt-2 md:px-12 xl:flex-row xl:items-start xl:justify-between xl:pb-16 xl:px-12 xl:pt-[176px] 3xl:px-[60px]"
+        className="relative flex w-full flex-col gap-10 px-6 pb-16 pt-2 md:px-12 xl:flex-row xl:items-start xl:justify-between xl:pb-16 xl:px-12 xl:pt-[176px] 4xl:px-[60px]"
         variants={sectionVariants}
         initial="hidden"
         animate="visible"
@@ -133,13 +133,13 @@ const HomeHero = () => {
             </div>
 
             {/* Laptop visitors scan to hand off to their phone. */}
-            <div className="hidden items-center gap-3.5 rounded-[14px] border border-[#45616c] bg-[#263f4e] p-3 lg:flex">
+            <div className="hidden items-center gap-3.5 rounded-[14px] border border-[#45616c] bg-[#263f4e] p-3 lg:flex 2xl:gap-4 2xl:p-4">
               <Image
                 src="/assets/qr/get-app.svg"
                 alt="QR code to download the Payva app"
                 width={92}
                 height={92}
-                className="size-[92px] shrink-0 rounded-md bg-white p-1"
+                className="size-[92px] shrink-0 rounded-md bg-white p-1 2xl:size-28 2xl:rounded-lg 2xl:p-1.5"
                 unoptimized
               />
               <div className="flex flex-col gap-1">
@@ -157,7 +157,7 @@ const HomeHero = () => {
         <motion.div
           ref={calcRef}
           variants={imageVariants}
-          className="relative z-20 flex w-full flex-col gap-3.5 md:max-w-[480px] xl:w-[356px] xl:flex-none 2xl:w-[440px] 2xl:max-w-none 3xl:w-[512px]"
+          className="relative z-20 flex w-full flex-col gap-3.5 md:max-w-[480px] xl:w-[356px] xl:flex-none 2xl:w-[440px] 2xl:max-w-none 4xl:w-[512px]"
         >
           <CurrencyConverter />
           <RegulatorBadge className="self-center xl:w-max xl:flex-nowrap xl:self-end" />
