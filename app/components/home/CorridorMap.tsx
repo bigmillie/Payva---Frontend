@@ -3,6 +3,10 @@
 import { useReducedMotion } from "framer-motion";
 
 /*
+ * Corridors on the world map behind the home hero. Below xl the map
+ * picture is drawn here; from xl up the hero tiles it across the whole
+ * background instead (.hero-map-tile), so this only adds the routes.
+ *
  * World map behind the home hero, with Payva's three corridors drawn on it.
  * Everything is laid out on a 1440 × 800 canvas; the map image
  * (public/assets/hero/world-map-dots.svg) is a Miller projection fitted so
@@ -45,7 +49,7 @@ export default function CorridorMap() {
       <img
         src="/assets/hero/world-map-dots.svg"
         alt=""
-        className="absolute inset-0 h-full w-full [mask-image:linear-gradient(90deg,rgba(0,0,0,.4)_24%,#000_42%)]"
+        className="absolute inset-0 h-full w-full [mask-image:linear-gradient(90deg,rgba(0,0,0,.4)_24%,#000_42%)] xl:hidden"
       />
       <svg
         viewBox="0 0 1440 800"

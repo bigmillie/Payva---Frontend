@@ -4,6 +4,11 @@
   --background: #ffffff;
 }
 
+/* 3xl: very wide screens (1880 px). */
+@theme {
+  --breakpoint-3xl: 117.5rem;
+}
+
 @theme inline {
   --font-famil: var(--font-familjen-grotesk);
 }
@@ -178,24 +183,27 @@ body {
   }
 }
 
-/* Home hero map frame (1440 x 800 canvas). Phones and tablets: a band under
-   the header, nudged so all three corridors stay in view. From 1280 px: the
-   whole hero background, scaled down a touch until 1440 px so the UK and
-   Nigeria pills clear the calculator, and stretched to the full width above. */
+/* Home hero map (1440 x 800 canvas). Phones and tablets: a band under the
+   header, nudged so all three corridors stay in view. From 1280 px: the
+   world map tiles across the whole hero (it wraps seamlessly east-west) and
+   HomeHero sets --map-s/--map-x/--map-y so the corridors sit in the gap
+   between the text and the calculator. */
 .hero-map-frame {
   transform: translateX(-55%);
 }
 @media (min-width: 1280px) {
   .hero-map-frame {
-    top: 0;
+    left: var(--map-x, calc(50% - 792px));
+    top: var(--map-y, 56px);
     width: 1440px;
-    transform-origin: top center;
-    transform: translateX(calc(-50% - 42px)) scale(0.89);
+    transform-origin: 0 0;
+    transform: scale(var(--map-s, 1));
   }
-}
-@media (min-width: 1440px) {
-  .hero-map-frame {
-    width: 100%;
-    transform: translateX(-50%);
+  .hero-map-tile {
+    background-image: url("/assets/hero/world-map-dots.svg");
+    background-repeat: repeat-x;
+    background-size: calc(1440px * var(--map-s, 1))
+      calc(800px * var(--map-s, 1));
+    background-position: var(--map-x, calc(50% - 792px)) var(--map-y, 56px);
   }
 }
