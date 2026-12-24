@@ -11,20 +11,8 @@ import {
   fadeInUp,
   imageVariants,
 } from "@/utils/lib/variants";
-import {
-  appStoreLink,
-  bankOfCanadaRegistryLink,
-  fintracRegistryLink,
-  playStoreLink,
-} from "@/utils/routes";
-
-const registrations = [
-  { label: "FINTRAC-registered MSB", href: fintracRegistryLink },
-  {
-    label: "Registered with the Bank of Canada",
-    href: bankOfCanadaRegistryLink,
-  },
-];
+import { appStoreLink, playStoreLink } from "@/utils/routes";
+import RegulatorBadge from "../commons/RegulatorBadge";
 
 const HomeHero = () => {
   return (
@@ -41,7 +29,7 @@ const HomeHero = () => {
       </div>
 
       <motion.div
-        className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-6 pb-16 pt-2 md:px-12 xl:flex-row xl:items-start xl:justify-between xl:pb-10 xl:pl-12 xl:pr-11 xl:pt-[172px]"
+        className="relative flex w-full flex-col gap-10 px-6 pb-16 pt-2 md:px-12 xl:flex-row xl:items-start xl:justify-between xl:pb-16 xl:pl-12 xl:pr-11 xl:pt-[172px]"
         variants={sectionVariants}
         initial="hidden"
         animate="visible"
@@ -124,19 +112,7 @@ const HomeHero = () => {
           className="relative z-20 flex w-full flex-col gap-3.5 md:max-w-[480px] xl:w-[356px] xl:flex-none"
         >
           <CurrencyConverter />
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 rounded-[20px] border border-[#3f7478] bg-[#1d555b] px-3 py-2.5 text-[13px] font-semibold">
-            {registrations.map(({ label, href }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-4 hover:underline"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <RegulatorBadge className="self-center xl:w-max xl:flex-nowrap xl:self-end" />
         </motion.div>
       </motion.div>
     </section>

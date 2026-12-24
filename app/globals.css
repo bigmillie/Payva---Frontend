@@ -181,7 +181,7 @@ body {
 /* Home hero map frame (1440 x 800 canvas). Phones and tablets: a band under
    the header, nudged so all three corridors stay in view. From 1280 px: the
    whole hero background, scaled down a touch until 1440 px so the UK and
-   Nigeria pills clear the calculator. */
+   Nigeria pills clear the calculator, and stretched to the full width above. */
 .hero-map-frame {
   transform: translateX(-55%);
 }
@@ -195,6 +195,7 @@ body {
 }
 @media (min-width: 1440px) {
   .hero-map-frame {
+    width: 100%;
     transform: translateX(-50%);
   }
 }
