@@ -5,7 +5,7 @@ import { bankOfCanadaRegistryLink, fintracRegistryLink } from "@/utils/routes";
 const registrations = [
   { label: "FINTRAC-registered MSB", href: fintracRegistryLink },
   {
-    label: "Registered with the Bank of Canada",
+    label: "Bank of Canada registered PSP",
     href: bankOfCanadaRegistryLink,
   },
 ];
@@ -13,16 +13,18 @@ const registrations = [
 /** Trust signal for the top of the page, beside the calculator. */
 export default function RegulatorBadge({
   tone = "dark",
+  className = "",
 }: {
   tone?: "dark" | "light";
+  className?: string;
 }) {
   return (
     <div
-      className={`inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full px-5 py-2.5 text-xs md:text-sm ${
+      className={`inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-[20px] px-5 py-2.5 text-xs md:rounded-full md:text-sm ${
         tone === "dark"
           ? "bg-white/10 text-white border border-white/15"
           : "bg-[#E6F9F7] text-[#09253F]"
-      }`}
+      } ${className}`}
     >
       {registrations.map(({ label, href }) => (
         <a
@@ -30,7 +32,7 @@ export default function RegulatorBadge({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-semibold hover:underline underline-offset-4"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold hover:underline underline-offset-4"
         >
           <Shield
             size={15}

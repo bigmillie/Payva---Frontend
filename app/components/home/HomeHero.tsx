@@ -1,198 +1,169 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import CurrencyConverter from "../CurrencyConverter";
 import Image from "next/image";
-import FlipCountdown from "../Countdown";
-import Button from "../commons/Button";
-import WaitlistPopup from "../commons/WaitlistPopup";
+import Link from "next/link";
+import CurrencyConverter from "../CurrencyConverter";
+import CorridorMap from "./CorridorMap";
 import {
   sectionVariants,
   containerVariants,
   fadeInUp,
   imageVariants,
-  cardVariants,
 } from "@/utils/lib/variants";
-import Link from "next/link";
+import { appStoreLink, playStoreLink } from "@/utils/routes";
 import RegulatorBadge from "../commons/RegulatorBadge";
-import { AppQrTile } from "../commons/GetApp";
+
+// Corridor area on the 1440 × 800 map canvas: the three pills span
+// x 566–1018 and the routes centre on y ≈ 364.
+const CORRIDOR_LEFT = 566;
+const CORRIDOR_WIDTH = 452;
+const CORRIDOR_MID_Y = 364;
 
 const HomeHero = () => {
-  const [showWaitlist, setShowWaitlist] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const calcRef = useRef<HTMLDivElement>(null);
+
+  // From xl up the map is the hero background. Fit Canada, the UK and
+  // Nigeria into the gap between the text and the calculator, whatever the
+  // screen width, and hand the result to CSS (see .hero-map-* in globals).
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const text = textRef.current;
+    const calc = calcRef.current;
+    if (!section || !text || !calc) return;
+
+    const place = () => {
+      if (window.innerWidth < 1280) return;
+      const gapLeft = text.offsetLeft + text.offsetWidth;
+      const gapRight = calc.offsetLeft;
+      const scale = Math.min(
+        1.1,
+        Math.max(0.6, (gapRight - gapLeft - 64) / CORRIDOR_WIDTH),
+      );
+      const x =
+        (gapLeft + gapRight) / 2 - (CORRIDOR_LEFT + CORRIDOR_WIDTH / 2) * scale;
+      const y = 420 - CORRIDOR_MID_Y * scale;
+      section.style.setProperty("--map-s", String(scale));
+      section.style.setProperty("--map-x", `${x}px`);
+      section.style.setProperty("--map-y", `${y}px`);
+    };
+
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(section);
+    observer.observe(text);
+    observer.observe(calc);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <>
-      <WaitlistPopup
-        open={showWaitlist}
-        onClose={() => setShowWaitlist(false)}
-      />
+    <section
+      ref={sectionRef}
+      id="exchange-calculator"
+      className="relative overflow-hidden bg-[linear-gradient(100deg,#0e2136_0%,#0c3643_50%,#064f52_100%)] pt-[112px] text-white md:pt-[124px] xl:min-h-[800px] xl:pt-0"
+    >
+      {/* Corridor map: a band under the header on smaller screens, the
+          whole hero background from xl up. */}
+      <div className="relative h-[400px] overflow-hidden xl:absolute xl:inset-0 xl:h-auto">
+        <div className="hero-map-tile absolute inset-0 hidden [mask-image:linear-gradient(90deg,rgba(0,0,0,.35)_0%,#000_45%)] xl:block" />
+        <div className="hero-map-frame absolute left-1/2 top-[-90px] aspect-[1440/800] w-[1130px]">
+          <CorridorMap />
+        </div>
+      </div>
 
-      <section
-        className="
-          pb-24 md:pb-30
-          relative
-          overflow-hidden
-          bg-[url('/grid-lines.sg'),linear-gradient(116.28deg,#09253F_0%,#006D68_131.82%)]
-          bg-no-repeat
-          bg-contain
-          bg-center
-        "
-        id="exchange-calculator"
+      <motion.div
+        className="relative flex w-full flex-col gap-10 px-6 pb-16 pt-2 md:px-12 xl:flex-row xl:items-start xl:justify-between xl:pb-16 xl:px-12 xl:pt-[176px] 4xl:px-[60px]"
+        variants={sectionVariants}
+        initial="hidden"
+        animate="visible"
       >
+        {/* LEFT SIDE */}
         <motion.div
-          className="
-            px-6 md:px-16
-            pt-44 md:pt-52
-            flex
-            flex-col gap-12 lg:flex-row
-            items-center lg:items-start
-            justify-between
-            text-white
-          "
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
+          ref={textRef}
+          className="flex max-w-[430px] flex-col gap-[22px] xl:max-w-[460px] 2xl:max-w-[600px] 3xl:max-w-[768px]"
+          variants={containerVariants}
         >
-          {/* LEFT SIDE */}
-          <motion.div
-            className="
-              flex flex-col
-              gap-5 md:gap-6
-              text-center lg:text-start
-              items-center lg:items-start
-              max-w-md md:max-w-3xl
-              w-full
-            "
-            variants={containerVariants}
+          <motion.h1
+            variants={fadeInUp}
+            className="text-[40px] font-bold leading-[1.06] tracking-[-0.02em] text-[#e6fbf8] md:text-[54px] md:leading-[1.04] 2xl:text-6xl 2xl:leading-[1.02]"
           >
-            <motion.h1
-              variants={fadeInUp}
-              className="
-                text-3xl md:text-6xl
-                text-[#E6F9F7]
-                leading-[120%] md:leading-[100%]
-                tracking-[-2%]
-                font-bold
-              "
-            >
-              Move Your Money as{" "}
-              <span className="text-[#66D2CD] italic">Easily</span> as You Want
-            </motion.h1>
+            Move Your Money as <em className="text-[#5acac6]">Easily</em> as
+            You&nbsp;Want
+          </motion.h1>
 
-            <motion.p
-              variants={fadeInUp}
-              className="
-                text-sm md:text-xl
-                leading-6 md:leading-8
-                text-white
-                tracking-normal
-                max-w-full md:max-w-2xl
-              "
-            >
-              Make fast cross-border payments with ease. Send and receive funds,
-              pay bills in Nigeria and tuition fees abroad—all on the go with
-              the Payva app.
-            </motion.p>
-
-            <motion.div
-              variants={fadeInUp}
-              className="max-w-md w-full mx-auto md:mx-0"
-            >
-              <span className="text-[#C5D4E0] text-sm md:text-base block pb-4">
-                The Payva app is live.
-              </span>
-
-              {/* <div className="mx-0 -ml-2.5 md:ml-0 lg:ml-8 lg:text-start">
-                <FlipCountdown launchDate="2026-05-05T00:00:00" />
-              </div> */}
-
-              <div className="mt-5 inline-flex flex-col gap-3 mx-4 md:mx-0">
-                <motion.div
-                  variants={cardVariants}
-                  className="
-                  flex
-                  items-center
-                  justify-center lg:justify-start
-                  mx-4 md:mx-0
-                  bg-transparent
-                  rounded-lg
-                  gap-2
-                "
-                >
-                  {/* <Button
-                  className="text-sm md:text-base shrink-0 md:px-10 md:py-5"
-                  onClick={() => setShowWaitlist(true)}
-                >
-                  Join the waitlist
-                </Button> */}
-                  <Link
-                    href="https://play.google.com/store/apps/details?id=com.paymentpayva.payva"
-                    target="_blank"
-                  >
-                    <Image
-                      src="/google-play.png"
-                      width={200}
-                      height={120}
-                      alt="Google Play Store"
-                    />
-                  </Link>
-                  <Link
-                    href="https://apps.apple.com/ng/app/payva-payment/id6755332619"
-                    target="_blank"
-                  >
-                    <Image
-                      src="/apple-store.png"
-                      width={200}
-                      height={120}
-                      alt="Apple App Store"
-                    />
-                  </Link>
-                </motion.div>
-                <AppQrTile />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* RIGHT SIDE */}
-          <motion.div
-            variants={containerVariants}
-            className="relative w-full mt-10 md:mt-0 flex justify-center md:justify-end"
+          <motion.p
+            variants={fadeInUp}
+            className="text-base leading-[1.55] md:text-lg 2xl:text-xl 2xl:leading-8"
           >
-            {/* Kite lines (DECORATION) */}
-            <motion.div variants={imageVariants}>
+            Make fast cross-border payments with ease. Send and receive funds,
+            pay bills in Nigeria and tuition fees abroad&#8288;—all on the go
+            with the Payva app.
+          </motion.p>
+
+          <motion.p variants={fadeInUp} className="text-base text-[#c3d3d8]">
+            The Payva app is live.
+          </motion.p>
+
+          <motion.div
+            variants={fadeInUp}
+            className="flex max-w-[352px] flex-col gap-2.5 2xl:max-w-[408px]"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              <Link href={playStoreLink} target="_blank">
+                <Image
+                  src="/google-play.png"
+                  width={200}
+                  height={60}
+                  alt="Get it on Google Play"
+                  className="block h-auto w-full rounded-[9px]"
+                />
+              </Link>
+              <Link href={appStoreLink} target="_blank">
+                <Image
+                  src="/apple-store.png"
+                  width={200}
+                  height={60}
+                  alt="Download on the App Store"
+                  className="block h-auto w-full rounded-[9px]"
+                />
+              </Link>
+            </div>
+
+            {/* Laptop visitors scan to hand off to their phone. */}
+            <div className="hidden items-center gap-3.5 rounded-[14px] border border-[#45616c] bg-[#263f4e] p-3 lg:flex 2xl:gap-4 2xl:p-4">
               <Image
-                src="/kite-lines.svg"
-                width={1500}
-                height={1500}
-                alt="kite lines"
-                className="
-                  absolute
-                  z-10
-                  -bottom-24
-                  -right-24
-                  w-[90%] lg:w-[140%]
-                  max-w-none
-                  opacity-80
-                  pointer-events-none
-                "
+                src="/assets/qr/get-app.svg"
+                alt="QR code to download the Payva app"
+                width={92}
+                height={92}
+                className="size-[92px] shrink-0 rounded-md bg-white p-1 2xl:size-28 2xl:rounded-lg 2xl:p-1.5"
+                unoptimized
               />
-            </motion.div>
-
-            {/* Currency Converter */}
-            <motion.div
-              variants={imageVariants}
-              className="relative z-20 w-full lg:max-w-lg"
-            >
-              <CurrencyConverter />
-              <div className="mt-4 flex justify-center">
-                <RegulatorBadge />
+              <div className="flex flex-col gap-1">
+                <p className="text-base font-semibold">Scan to get the app</p>
+                <p className="text-sm leading-[1.4] text-[#c3d3d8]">
+                  On a laptop? Point your phone&rsquo;s camera at the code to
+                  download Payva.
+                </p>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         </motion.div>
-      </section>
-    </>
+
+        {/* RIGHT SIDE */}
+        <motion.div
+          ref={calcRef}
+          variants={imageVariants}
+          className="relative z-20 flex w-full flex-col gap-3.5 md:max-w-[480px] xl:w-[356px] xl:flex-none 2xl:w-[440px] 2xl:max-w-none 4xl:w-[512px]"
+        >
+          <CurrencyConverter />
+          <RegulatorBadge className="self-center xl:w-max xl:flex-nowrap xl:self-end" />
+        </motion.div>
+      </motion.div>
+    </section>
   );
 };
 
