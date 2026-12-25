@@ -92,12 +92,27 @@ body {
   font-style: italic;
 }
 
+/* Images never grow past their real size, so small photos stay sharp.
+   Images styled in the article itself keep that styling; plain ones get the
+   site's default framed look. */
 .zoho-article-content img {
-  width: 100%;
+  max-width: 100%;
   height: auto;
+}
+
+.zoho-article-content img:not([style]) {
   border-radius: 1.5rem;
   border: 1px solid #e2e8f0;
   margin-top: 2rem;
+}
+
+.zoho-article-content img:not([style]):not([width]) {
+  width: 100%;
+}
+
+/* Jump links land below the sticky header */
+.zoho-article-content [id] {
+  scroll-margin-top: 7rem;
 }
 
 .zoho-article-content table {

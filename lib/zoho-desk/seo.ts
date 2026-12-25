@@ -166,11 +166,58 @@ export function findFirstImageUrl(
   return null;
 }
 
+// Article ids are prefixed so they can't clash with ids used by the site itself.
+const ARTICLE_ID_PREFIX = "article-";
+const SAFE_ID = /^[A-Za-z][\w-]{0,63}$/;
+
+// Inline styles are kept so articles designed in Zoho's HTML editor keep their
+// layout (cards, two-column photo rows, coloured headers). Only layout,
+// spacing, colour and type properties survive; anything that could load a
+// resource, run code or cover the rest of the page is dropped.
+const ALLOWED_STYLE_PROPERTIES = new Set([
+  "align-items", "align-self", "background", "background-color", "border",
+  "border-bottom", "border-collapse", "border-color", "border-left",
+  "border-radius", "border-right", "border-spacing", "border-style",
+  "border-top", "border-width", "box-sizing", "color", "column-gap",
+  "display", "flex", "flex-basis", "flex-direction", "flex-grow",
+  "flex-shrink", "flex-wrap", "font-family", "font-size", "font-style",
+  "font-weight", "gap", "grid-template-columns", "height", "justify-content",
+  "letter-spacing", "line-height", "list-style", "list-style-type", "margin",
+  "margin-bottom", "margin-left", "margin-right", "margin-top", "max-height",
+  "max-width", "min-height", "min-width", "object-fit", "object-position",
+  "opacity", "overflow", "padding", "padding-bottom", "padding-left",
+  "padding-right", "padding-top", "row-gap", "text-align", "text-decoration",
+  "text-transform", "vertical-align", "white-space", "width", "word-break",
+]);
+const UNSAFE_STYLE_VALUE = /url\s*\(|expression|javascript:|@import|[\\<>]|&#/i;
+
+export function sanitizeInlineStyle(style: string) {
+  return decodeHtmlEntities(style)
+    .split(";")
+    .map((declaration) => {
+      const colon = declaration.indexOf(":");
+      if (colon < 1) return null;
+      const property = declaration.slice(0, colon).trim().toLowerCase();
+      const value = declaration.slice(colon + 1).trim();
+      if (!value || !ALLOWED_STYLE_PROPERTIES.has(property)) return null;
+      if (UNSAFE_STYLE_VALUE.test(value)) return null;
+      // Double quotes would end the attribute; fonts only need single quotes.
+      return `${property}:${value.replace(/"/g, "'")}`;
+    })
+    .filter(Boolean)
+    .join(";");
+}
+
 export function sanitizeZohoHtml(
   html?: string | null,
   options: HtmlImageOptions = {},
 ) {
   if (!html) return "";
+
+  // Only articles hand-built in HTML mode (wrapped in <article>) keep their
+  // inline styles. Posts written in Zoho's normal editor carry its own font
+  // and size styles, which have always been stripped so they match the site.
+  const keepInlineStyles = /<article[\s>]/i.test(html);
 
   return html
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -179,9 +226,16 @@ export function sanitizeZohoHtml(
     .replace(/<(iframe|object|embed|link|meta)[\s\S]*?>[\s\S]*?<\/\1>/gi, "")
     .replace(/<(iframe|object|embed|link|meta)[^>]*\/?>/gi, "")
     .replace(/\son[a-z]+=("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\sstyle=("[^"]*"|'[^']*')/gi, "")
+    .replace(/\sstyle=("([^"]*)"|'([^']*)')/gi, (_match, _raw, dq, sq) => {
+      if (!keepInlineStyles) return "";
+      const style = sanitizeInlineStyle(dq ?? sq ?? "");
+      return style ? ` style="${style}"` : "";
+    })
     .replace(/\sclass=("[^"]*"|'[^']*')/gi, "")
-    .replace(/\sid=("[^"]*"|'[^']*')/gi, "")
+    .replace(/\sid=("([^"]*)"|'([^']*)')/gi, (_match, _raw, dq, sq) => {
+      const id = (dq ?? sq ?? "").trim();
+      return SAFE_ID.test(id) ? ` id="${ARTICLE_ID_PREFIX}${id}"` : "";
+    })
     .replace(/(href|src)=("|')\s*javascript:[\s\S]*?\2/gi, '$1="#"')
     .replace(
       /<img\b([^>]*?)\bsrc=(["'])([^"']+)\2([^>]*)>/gi,
@@ -199,6 +253,14 @@ export function sanitizeZohoHtml(
     .replace(
       /<a\b([^>]*?)\bhref=(["'])([^"']+)\2([^>]*)>/gi,
       (_match, beforeHref, _quote, href, afterHref) => {
+        // In-article jump links (#canada) point at the prefixed ids above.
+        const anchor = href.trim().match(/^#(.+)$/)?.[1];
+        if (anchor !== undefined) {
+          return SAFE_ID.test(anchor)
+            ? `<a${beforeHref}href="#${ARTICLE_ID_PREFIX}${anchor}"${afterHref}>`
+            : `<a${beforeHref}href="#"${afterHref}>`;
+        }
+
         const normalizedUrl = normalizeAssetUrl(href, options.baseUrl);
         if (!normalizedUrl) {
           return `<a${beforeHref}href="#"${afterHref}>`;
