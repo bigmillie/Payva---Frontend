@@ -52,7 +52,11 @@ async function refreshZohoDeskAccessToken() {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: params.toString(),
-        cache: "no-store",
+        // No cache option on purpose. An explicit `cache: "no-store"` makes
+        // Next.js throw "Page changed from static to dynamic at runtime" when
+        // it regenerates a blog page (ISR), which 500s every article
+        // published after the last deploy. With no option, Next treats this
+        // POST as "auto no cache": it is never cached and the page stays ISR.
       },
     );
 
