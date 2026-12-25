@@ -251,7 +251,7 @@ export default async function BlogPostPage({
           />
         </div> */}
 
-        <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-8 md:p-10">
+        <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-4 sm:p-8 md:p-10">
           <ArticleContentRenderer html={post.bodyHtml} />
 
           {nextPost ? (
