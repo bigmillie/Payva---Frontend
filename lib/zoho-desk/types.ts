@@ -97,6 +97,8 @@ export interface BlogPostCard {
 
 export interface BlogPost extends BlogPostCard {
   bodyHtml: string;
+  /** "local" = published from the website (lib/blog/local-posts.ts). */
+  source?: "zoho" | "local";
   tags?: string[];
   faqs?: BlogFaq[];
   sourceUrl?: string | null;

@@ -27,6 +27,18 @@ body {
   display: none;
 }
 
+/* Articles published from the website (lib/blog/local-posts.ts) carry their
+   own inline styling; only keep images inside the card and jump links clear
+   of the sticky header. */
+.local-article-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.local-article-content [id] {
+  scroll-margin-top: 7rem;
+}
+
 .zoho-article-content {
   font-size: 1.125rem;
   line-height: 1.9;
