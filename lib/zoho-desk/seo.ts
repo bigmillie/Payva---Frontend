@@ -138,6 +138,8 @@ export function isPlaceholderImageUrl(url?: string | null) {
   }
 }
 
+const MIN_COVER_WIDTH = 300;
+
 export function findFirstImageUrl(
   html?: string | null,
   options: HtmlImageOptions = {},
@@ -147,6 +149,11 @@ export function findFirstImageUrl(
   const imageMatches = html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi);
 
   for (const match of imageMatches) {
+    // Skip logos and icons: an image with a declared width under
+    // MIN_COVER_WIDTH px would be stretched into a blurry, cropped cover.
+    const declaredWidth = Number(match[0].match(/\bwidth=["']?(\d+)/i)?.[1]);
+    if (declaredWidth && declaredWidth < MIN_COVER_WIDTH) continue;
+
     const normalizedUrl = normalizeAssetUrl(match[1], options.baseUrl);
     if (!normalizedUrl) continue;
     if (options.skipPlaceholderImages !== false && isPlaceholderImageUrl(normalizedUrl)) {
