@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  LOCAL_POSTS,
+  localPostDate,
+  localPostMatches,
+  toCard,
+} from "@/lib/blog/local-posts";
 import { cache } from "react";
 import {
   findFirstImageUrl,
@@ -427,49 +433,90 @@ const getKnowledgeBaseTree = cache(async () => {
   };
 });
 
+const articleSlug = (article: ZohoDeskArticleSummary) =>
+  article.permalink?.trim() || slugify(article.title) || article.id;
+
+const localSlugs = new Set(LOCAL_POSTS.map((post) => post.slug));
+
+// One list of every published article: website posts (lib/blog/local-posts.ts)
+// and Zoho Desk articles, newest first. A website post replaces a Zoho article
+// with the same slug.
+type BlogEntry =
+  | { kind: "local"; slug: string; date: number; categorySlugs: string[]; post: BlogPost }
+  | {
+      kind: "zoho";
+      slug: string;
+      date: number;
+      categorySlugs: string[];
+      article: ZohoDeskArticleSummary;
+    };
+
+async function getBlogEntries(
+  options: Pick<BlogListOptions, "category" | "search"> = {},
+): Promise<BlogEntry[]> {
+  const zohoArticles = isZohoDeskConfigured
+    ? filterAndSortArticles(await getAllPublishedArticles(), options)
+    : [];
+
+  const entries: BlogEntry[] = [
+    ...LOCAL_POSTS.filter((post) => localPostMatches(post, options)).map((post) => ({
+      kind: "local" as const,
+      slug: post.slug,
+      date: localPostDate(post),
+      categorySlugs: (post.categories || []).map((category) => category.slug),
+      post,
+    })),
+    ...zohoArticles
+      .filter((article) => !localSlugs.has(articleSlug(article)))
+      .map((article) => ({
+        kind: "zoho" as const,
+        slug: articleSlug(article),
+        date: new Date(article.modifiedTime || article.createdTime || 0).getTime(),
+        categorySlugs: [slugify(article.category?.name)],
+        article,
+      })),
+  ];
+
+  return entries.sort((a, b) => b.date - a.date);
+}
+
+function entryToCard(entry: BlogEntry): Promise<BlogPostCard> | BlogPostCard {
+  return entry.kind === "local" ? toCard(entry.post) : enrichCardImage(entry.article);
+}
+
 export async function getBlogPosts(options: BlogListOptions = {}) {
-  if (!isZohoDeskConfigured) return [] as BlogPostCard[];
-
-  const articles = await getAllPublishedArticles();
-  const filteredArticles = filterAndSortArticles(articles, options);
+  const entries = await getBlogEntries(options);
   const offset = Math.max(0, options.offset || 0);
-  const slicedArticles = filteredArticles.slice(offset);
+  const sliced = entries.slice(offset);
+  const limited =
+    typeof options.limit === "number" ? sliced.slice(0, options.limit) : sliced;
 
-  const limitedArticles =
-    typeof options.limit === "number"
-      ? slicedArticles.slice(0, options.limit)
-      : slicedArticles;
-
-  return Promise.all(limitedArticles.map(enrichCardImage));
+  return Promise.all(limited.map(entryToCard));
 }
 
 export async function getBlogPostsCount(
   options: Pick<BlogListOptions, "category" | "search"> = {},
 ) {
-  if (!isZohoDeskConfigured) return 0;
-
-  const articles = await getAllPublishedArticles();
-  return filterAndSortArticles(articles, options).length;
+  return (await getBlogEntries(options)).length;
 }
 
-export async function getBlogPostBySlug(slug: string) {
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  const localPost = LOCAL_POSTS.find((post) => post.slug === slug);
+  if (localPost) return localPost;
+
   if (!isZohoDeskConfigured) return null;
 
   const articles = await getAllPublishedArticles();
-  const matched = articles.find((article) => {
-    const articleSlug = article.permalink?.trim() || slugify(article.title) || article.id;
-    return articleSlug === slug;
-  });
-
+  const matched = articles.find((article) => articleSlug(article) === slug);
   if (!matched) return null;
 
   const detail = await getArticleById(matched.id);
   if (!detail) return null;
 
-  return mapArticleDetailToBlogPost({ ...matched, ...detail });
+  return { ...mapArticleDetailToBlogPost({ ...matched, ...detail }), source: "zoho" };
 }
 
-export async function getBlogCategories() {
+async function getZohoBlogCategories() {
   if (!isZohoDeskConfigured) return [] as BlogCategory[];
 
   const [tree, articles] = await Promise.all([
@@ -477,15 +524,21 @@ export async function getBlogCategories() {
     getAllPublishedArticles(),
   ]);
 
-  if (tree.categories.length > 0) {
-    return tree.categories.sort((a, b) => a.title.localeCompare(b.title));
+  if (tree.categories.length > 0) return tree.categories;
+
+  return uniqueById(articles.flatMap((article) => mapArticleCategory(article)));
+}
+
+export async function getBlogCategories() {
+  const categories = [...(await getZohoBlogCategories())];
+
+  for (const category of LOCAL_POSTS.flatMap((post) => post.categories || [])) {
+    if (!categories.some((existing) => existing.slug === category.slug)) {
+      categories.push(category);
+    }
   }
 
-  const articleCategories = uniqueById(
-    articles.flatMap((article) => mapArticleCategory(article)),
-  );
-
-  return articleCategories.sort((a, b) => a.title.localeCompare(b.title));
+  return categories.sort((a, b) => a.title.localeCompare(b.title));
 }
 
 export async function getBlogSections() {
@@ -494,13 +547,13 @@ export async function getBlogSections() {
   return tree.sections.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function getBlogSlugs() {
-  if (!isZohoDeskConfigured) return [] as BlogSlugEntry[];
-
-  const articles = await getAllPublishedArticles();
-  return articles.map((article) => ({
-    slug: article.permalink?.trim() || slugify(article.title) || article.id,
-    updatedAt: article.modifiedTime || article.createdTime,
+export async function getBlogSlugs(): Promise<BlogSlugEntry[]> {
+  return (await getBlogEntries()).map((entry) => ({
+    slug: entry.slug,
+    updatedAt:
+      entry.kind === "local"
+        ? entry.post.updatedAt || entry.post.publishedAt
+        : entry.article.modifiedTime || entry.article.createdTime,
   }));
 }
 
@@ -509,55 +562,32 @@ export async function getRelatedBlogPosts(
   categorySlugs: string[] = [],
   limit = 3,
 ) {
-  if (!isZohoDeskConfigured) return [] as BlogPostCard[];
-
-  const articles = await getAllPublishedArticles();
-  const relatedArticles = articles
-    .filter((article) => {
-      const articleSlug = article.permalink?.trim() || slugify(article.title) || article.id;
-      if (articleSlug === currentSlug) return false;
+  const related = (await getBlogEntries())
+    .filter((entry) => {
+      if (entry.slug === currentSlug) return false;
       if (categorySlugs.length === 0) return true;
-      return categorySlugs.includes(slugify(article.category?.name));
+      return entry.categorySlugs.some((slug) => categorySlugs.includes(slug));
     })
     .slice(0, limit);
 
-  return Promise.all(relatedArticles.map(enrichCardImage));
+  return Promise.all(related.map(entryToCard));
 }
 
 export async function getNextBlogPost(
   currentSlug: string,
   categorySlugs: string[] = [],
 ) {
-  if (!isZohoDeskConfigured) return null;
-
-  const articles = filterAndSortArticles(await getAllPublishedArticles());
-  const currentIndex = articles.findIndex((article) => {
-    const articleSlug = article.permalink?.trim() || slugify(article.title) || article.id;
-    return articleSlug === currentSlug;
-  });
-
+  const entries = await getBlogEntries();
+  const currentIndex = entries.findIndex((entry) => entry.slug === currentSlug);
   if (currentIndex === -1) return null;
 
-  const nextInCategory = articles
-    .slice(currentIndex + 1)
-    .find((article) => categorySlugs.includes(slugify(article.category?.name)));
-
-  const fallbackNext = articles
-    .slice(currentIndex + 1)
-    .find((article) => {
-      const articleSlug = article.permalink?.trim() || slugify(article.title) || article.id;
-      return articleSlug !== currentSlug;
-    });
-
+  const after = entries.slice(currentIndex + 1);
   const candidate =
-    nextInCategory ||
-    fallbackNext ||
-    articles.find((article) => {
-      const articleSlug = article.permalink?.trim() || slugify(article.title) || article.id;
-      return articleSlug !== currentSlug;
-    });
+    after.find((entry) => entry.categorySlugs.some((slug) => categorySlugs.includes(slug))) ||
+    after[0] ||
+    entries.find((entry) => entry.slug !== currentSlug);
 
-  return candidate ? enrichCardImage(candidate) : null;
+  return candidate ? entryToCard(candidate) : null;
 }
 
 export function getBlogFallbackImage(imageUrl?: string | null) {

@@ -252,7 +252,7 @@ export default async function BlogPostPage({
         </div> */}
 
         <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-4 sm:p-8 md:p-10">
-          <ArticleContentRenderer html={post.bodyHtml} />
+          <ArticleContentRenderer html={post.bodyHtml} variant={post.source} />
 
           {nextPost ? (
             <section className="mt-14 border-t border-slate-200 pt-10">
